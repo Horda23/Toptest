@@ -1,0 +1,54 @@
+@startuml
+hide footbox
+autonumber
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #F4F5F7
+skinparam sequenceGroupBackgroundColor #F7F9FC
+skinparam sequenceGroupBorderColor #CCD1D9
+
+actor User
+participant Frontend
+participant "FastAPI" as API
+database "PostgreSQL" as DB
+
+User -> Frontend: Вводит Title, Description, Content, Image
+activate Frontend
+Frontend -> API: POST /createPost\nX-Auth-Token\nmultipart/form-data
+activate API
+
+alt Нет токена
+  API --> Frontend: 403 ApiError\nNo API token provided or is not valid
+  deactivate API
+  Frontend --> User: Показать ошибку
+  deactivate Frontend
+else Токен передан
+  API -> API: Проверка JWT
+
+  alt Токен недействителен
+    API --> Frontend: 403 ApiError\nNo API token provided or is not valid
+    deactivate API
+    Frontend --> User: Показать ошибку
+    deactivate Frontend
+  else Токен действителен
+    API -> API: Валидация\nTitle ≤ 40, Description ≤ 100, Content ≤ 1000\nImage (если есть): png/jpg/jpeg ≤ 2MB
+
+    alt Ошибка валидации
+      API --> Frontend: 400\n"Невозможно создать пост, заполните поля"
+      deactivate API
+      Frontend --> User: Показать ошибку
+      deactivate Frontend
+    else Данные валидны
+      API -> DB: INSERT posts\n+ image или заглушка
+      activate DB
+      DB --> API: id поста
+      deactivate DB
+      API --> Frontend: 200 { item: Post }
+      deactivate API
+      Frontend --> User: Переход на /posts/{id}
+      deactivate Frontend
+    end
+  end
+end
+@enduml

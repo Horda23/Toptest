@@ -1,0 +1,31 @@
+// TopTest — схема базы данных
+// Открывается в dbdiagram.io
+
+Table users {
+  id serial [pk]
+  username varchar(20) [unique, not null]
+  password_hash varchar(255) [not null]
+  first_name varchar(20) [not null]
+  last_name varchar(20) [not null]
+  phone varchar(12) [unique, not null]
+  birth_day date [not null]
+  avatar_url varchar(255)
+  status varchar(20) [default: 'active']
+  created_at timestamp [default: `now()`]
+}
+
+Table images {
+  id serial [pk]
+  cdn_url varchar(255) [not null]
+  created_at timestamp [default: `now()`]
+}
+
+Table posts {
+  id serial [pk]
+  author_id int [ref: > users.id, delete: cascade, not null]
+  main_image_id int [ref: > images.id]
+  title varchar(40) [not null]
+  description varchar(100) [not null]
+  content varchar(1000) [not null]
+  created_at timestamp [default: `now()`]
+}

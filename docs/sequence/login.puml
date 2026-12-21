@@ -1,0 +1,46 @@
+@startuml
+hide footbox
+autonumber
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #F4F5F7
+skinparam sequenceGroupBackgroundColor #F7F9FC
+skinparam sequenceGroupBorderColor #CCD1D9
+
+actor User
+participant Frontend
+participant "FastAPI" as API
+database "PostgreSQL" as DB
+
+User -> Frontend: Вводит username и password
+activate Frontend
+Frontend -> API: POST /login\nJSON { username, password }
+activate API
+alt Нет ключей username или password
+  API --> Frontend: 400 ApiError\nThe key "password" must be provided.
+  deactivate API
+  Frontend --> User: Показать ошибку
+  deactivate Frontend
+else Ключи переданы
+  API -> DB: SELECT user\nWHERE username = username
+  activate DB
+  DB --> API: Данные пользователя
+  deactivate DB
+  API -> API: Проверка пароля
+
+  alt Неверные креды
+    API --> Frontend: 401 Invalid credentials.
+    deactivate API
+    Frontend --> User: Показать ошибку
+    deactivate Frontend
+  else Пароль верный
+    API -> API: Генерация JWT\nроль R_USER
+    API --> Frontend: 200 { id, username, token, roles: [R_USER] }
+    deactivate API
+    Frontend -> Frontend: Сохранить token
+    Frontend --> User: Переход на ленту
+    deactivate Frontend
+  end
+end
+@enduml

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial, Helvetica, sans-serif">
+  <!-- Фон -->
+  <rect width="1440" height="900" fill="#f4f5f7"/>
+
+  <!-- Шапка -->
+  <text x="340" y="52" font-size="24" font-weight="bold" fill="#1f2328">Новый пост</text>
+  <rect x="1000" y="16" width="100" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="1050" y="42" text-anchor="middle" font-size="15" fill="#1f2328">Назад</text>
+
+  <!-- Зона загрузки фото -->
+  <rect x="340" y="100" width="760" height="150" rx="8" fill="#fafbfc" stroke="#ccd1d9" stroke-dasharray="6 4"/>
+  <text x="720" y="168" text-anchor="middle" font-size="15" fill="#6b7280">Перетащите фото сюда или нажмите для выбора</text>
+  <text x="720" y="196" text-anchor="middle" font-size="13" fill="#8b929a">Только jpg, jpeg, png · до 2Mb</text>
+  <text x="340" y="276" font-size="13" fill="#d93025">Максимальный размер 2Mb</text>
+
+  <!-- Title -->
+  <text x="340" y="318" font-size="14" font-weight="bold" fill="#1f2328">Title</text>
+  <rect x="340" y="328" width="760" height="72" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="356" y="360" font-size="15" fill="#9aa0a6">Заголовок поста</text>
+  <text x="1100" y="416" text-anchor="end" font-size="13" fill="#8b929a">0 / 40</text>
+  <text x="340" y="440" font-size="13" fill="#d93025">40 символов максимум</text>
+
+  <!-- Description -->
+  <text x="340" y="482" font-size="14" font-weight="bold" fill="#1f2328">Description</text>
+  <rect x="340" y="492" width="760" height="90" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="356" y="530" font-size="15" fill="#9aa0a6">Короткое описание поста</text>
+  <text x="1100" y="598" text-anchor="end" font-size="13" fill="#8b929a">0 / 100</text>
+
+  <!-- Content -->
+  <text x="340" y="640" font-size="14" font-weight="bold" fill="#1f2328">Content</text>
+  <rect x="340" y="650" width="760" height="150" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="356" y="700" font-size="15" fill="#9aa0a6">Основной текст поста</text>
+  <text x="1100" y="816" text-anchor="end" font-size="13" fill="#8b929a">0 / 1000</text>
+
+  <!-- Кнопка Save -->
+  <rect x="340" y="844" width="760" height="44" rx="6" fill="#1a73e8"/>
+  <text x="720" y="872" text-anchor="middle" font-size="15" fill="#ffffff">Save</text>
+</svg>

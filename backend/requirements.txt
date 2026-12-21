@@ -3,3 +3,4 @@ uvicorn[standard]
 sqlalchemy
 python-jose[cryptography]
 python-multipart
+psycopg2-binary
