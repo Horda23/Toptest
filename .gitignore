@@ -21,8 +21,11 @@ build/
 *.log
 *.tmp
 
-# Локальный дубликат требований
-backend/requirements.txt.txt
+# Локальные артефакты
+artifacts/
+backend/local_check_report.txt
+docs/screenshots/
+backend/smoke_test.log
 
 pip-build-tracker-*/
 pip-ephem-wheel-cache-*/
