@@ -1,7 +1,25 @@
-﻿__pycache__/
-*.pyc
-.venv/
+# Python
 venv/
-toptest.db
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
 uploads/
 .env
+
+# IDE
+.idea/
+.vscode/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Логи и временные файлы
+*.log
+*.tmp
+
+# Локальный дубликат требований
+backend/requirements.txt.txt

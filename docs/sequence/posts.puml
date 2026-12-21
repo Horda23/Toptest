@@ -1,0 +1,44 @@
+@startuml
+hide footbox
+autonumber
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #F4F5F7
+skinparam sequenceGroupBackgroundColor #F7F9FC
+skinparam sequenceGroupBorderColor #CCD1D9
+
+actor User
+participant Frontend
+participant "FastAPI" as API
+database "PostgreSQL" as DB
+
+User -> Frontend: Открывает ленту
+activate Frontend
+Frontend -> API: GET /posts\nX-Auth-Token
+activate API
+alt Нет токена
+  API --> Frontend: 403 ApiError\nNo API token provided or is not valid
+  deactivate API
+  Frontend --> User: Показать ошибку
+  deactivate Frontend
+else Токен передан
+  API -> API: Проверка JWT
+
+  alt Токен недействителен
+    API --> Frontend: 403 ApiError\nNo API token provided or is not valid
+    deactivate API
+    Frontend --> User: Показать ошибку
+    deactivate Frontend
+  else Токен действителен
+    API -> DB: SELECT posts\nORDER BY created_at DESC
+    activate DB
+    DB --> API: Список постов
+    deactivate DB
+    API --> Frontend: 200 [Post]
+    deactivate API
+    Frontend --> User: Карточки: 2 в ряд на десктопе,\n1 в ряд на мобильном
+    deactivate Frontend
+  end
+end
+@enduml

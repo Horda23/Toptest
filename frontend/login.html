@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — TopTest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1 class="auth-title">TopTest</h1>
+      <p class="auth-subtitle">Вход в аккаунт</p>
+
+      <form id="login-form" novalidate>
+        <div class="field" id="username-field">
+          <label for="username">Логин</label>
+          <input type="text" id="username" name="username" autocomplete="username">
+          <span class="field-error" id="username-error"></span>
+        </div>
+
+        <div class="field" id="password-field">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" name="password" autocomplete="current-password">
+          <span class="field-error" id="password-error"></span>
+        </div>
+
+        <span class="form-error" id="form-error"></span>
+
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+      </form>
+
+      <p class="auth-link">Нет аккаунта? <a href="registration.html">Регистрация</a></p>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

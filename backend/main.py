@@ -163,6 +163,7 @@ def root():
     return {"message": "TopTest API"}
 
 
+@app.post("/api/registration", include_in_schema=False)
 @app.post("/registration")
 async def registration(
     first_name: Optional[str] = Form(None, alias="firstName"),
@@ -241,6 +242,7 @@ async def registration(
     return {"item": {"id": user.id, "username": user.username, "status": user.status}}
 
 
+@app.post("/api/login", include_in_schema=False)
 @app.post("/login")
 def login(data: LoginData, db: Session = Depends(get_db)):
     if not data.username or not data.password:
@@ -254,6 +256,7 @@ def login(data: LoginData, db: Session = Depends(get_db)):
     return {"id": user.id, "username": user.username, "token": token, "roles": ["R_USER"]}
 
 
+@app.post("/api/createPost", include_in_schema=False)
 @app.post("/createPost")
 async def create_post(
     title: Optional[str] = Form(None),
@@ -309,12 +312,17 @@ async def create_post(
     return {"item": serialize_post(post)}
 
 
+@app.get("/api/posts", include_in_schema=False)
 @app.get("/posts")
-def get_posts(db: Session = Depends(get_db)):
+def get_posts(token: Optional[str] = Depends(api_key), db: Session = Depends(get_db)):
+    if not decode_token(token):
+        return JSONResponse(status_code=403, content={"error": "Необходимо авторизоваться", "code": 403, "message": "No API token provided or is not valid"})
+
     posts = db.query(Post).order_by(Post.created_at.desc()).all()
     return [serialize_post(p) for p in posts]
 
 
+@app.get("/api/posts/{post_id}", include_in_schema=False)
 @app.get("/posts/{post_id}")
 def get_post(post_id: int, token: Optional[str] = Depends(api_key), db: Session = Depends(get_db)):
     if not decode_token(token):

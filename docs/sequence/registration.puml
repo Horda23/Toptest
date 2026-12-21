@@ -1,0 +1,49 @@
+@startuml
+hide footbox
+autonumber
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam sequenceMessageAlign center
+skinparam backgroundColor #F4F5F7
+skinparam sequenceGroupBackgroundColor #F7F9FC
+skinparam sequenceGroupBorderColor #CCD1D9
+
+actor User
+participant Frontend
+participant "FastAPI" as API
+database "PostgreSQL" as DB
+
+User -> Frontend: Вводит поля\n(имя, фамилия, логин, телефон,\nдата рождения, пароль, аватар (необязательно))
+activate Frontend
+Frontend -> API: POST /registration\nmultipart/form-data
+activate API
+API -> API: Валидация ФЛК\nимя/фамилия/логин 3–20\nтелефон + и 11 цифр\nпароль 8–12: латиница, цифра,\nспецсимвол, разный регистр\nвозраст 18–100
+
+alt Ошибка валидации
+  API --> Frontend: 400 validation unsuccessful\nValidationError
+  deactivate API
+  Frontend --> User: Показать ошибки ФЛК
+  deactivate Frontend
+else Валидация пройдена
+  API -> DB: Проверка уникальности\nusername и phone
+  activate DB
+  DB --> API: Результат проверки
+  deactivate DB
+
+  alt username или phone занят
+    API --> Frontend: 400 validation unsuccessful\nValidationError, code=2
+    deactivate API
+    Frontend --> User: Показать ошибки уникальности
+    deactivate Frontend
+  else username и phone свободны
+    API -> DB: INSERT users
+    activate DB
+    DB --> API: id пользователя
+    deactivate DB
+    API --> Frontend: 200 { item: { id, username, status } }
+    deactivate API
+    Frontend --> User: Показать креды
+    deactivate Frontend
+  end
+end
+@enduml
