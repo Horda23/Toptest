@@ -23,3 +23,7 @@ build/
 
 # Локальный дубликат требований
 backend/requirements.txt.txt
+
+pip-build-tracker-*/
+pip-ephem-wheel-cache-*/
+pip-install-*/
