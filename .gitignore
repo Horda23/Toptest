@@ -4,6 +4,8 @@ __pycache__/
 *$py.class
 *.egg-info/
 .pytest_cache/
+*.pyc
+*.pyo
 
 # Виртуальные окружения
 .venv/
@@ -34,3 +36,22 @@ uploads/*
 # ОС
 .DS_Store
 Thumbs.db
+
+# Node
+node_modules/
+dist/
+build/
+
+# Логи и временные файлы
+*.log
+*.tmp
+
+# Локальные артефакты
+artifacts/
+backend/local_check_report.txt
+docs/screenshots/
+backend/smoke_test.log
+
+pip-build-tracker-*/
+pip-ephem-wheel-cache-*/
+pip-install-*/
