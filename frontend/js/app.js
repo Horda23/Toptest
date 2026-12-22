@@ -1,62 +1,6 @@
-// TopTest — общие скрипты для страниц-прототипов
+// TopTest — общие скрипты для страниц
 
-// ---------------------------------------------------------------------------
-// Мок-данные. Понадобятся, пока бэкенд не подключён.
-// ---------------------------------------------------------------------------
-
-// Пользователи, которые уже есть в системе (для проверки уникальности)
-var MOCK_USERS = [
-  { username: 'goshgosh', phone: '+89778019999' }
-];
-
-// Посты, отсортированы от новых к старым
-var MOCK_POSTS = [
-  {
-    id: 5,
-    title: 'Как прошёл хакатон в универе',
-    description: 'Две недели кода и три часа сна в сутки.',
-    content: 'Расскажу, как мы собрали команду, выбрали стек и в итоге взяли второе место. Главный вывод: дедлайн — лучший мотиватор.',
-    authorId: 1,
-    mainImage: null,
-    createdAt: '2026-12-12T10:20:00'
-  },
-  {
-    id: 4,
-    title: 'Первый запуск FastAPI',
-    description: 'Мини-заметка для тех, кто тоже начинает.',
-    content: 'Поставил FastAPI, поднял пару эндпоинтов, подключил PostgreSQL через SQLAlchemy. Ничего сложного, главное — не забыть про CORS для фронта.',
-    authorId: 1,
-    mainImage: null,
-    createdAt: '2026-12-10T18:05:00'
-  },
-  {
-    id: 3,
-    title: 'Моя лента постов готова',
-    description: 'Первая версия интерфейса TopTest.',
-    content: 'Сделал адаптивные карточки для ленты: на десктопе две в ряд, на мобильном одна. Картинки пока заглушками, потом подключу загрузку.',
-    authorId: 1,
-    mainImage: null,
-    createdAt: '2026-12-08T09:40:00'
-  },
-  {
-    id: 2,
-    title: 'Почему PostgreSQL',
-    description: 'Коротко о выборе БД для учебного проекта.',
-    content: 'Бесплатно, просто, много документации на русском. Для курсовой самое то. Схему уже набросал в dbdiagram.io.',
-    authorId: 1,
-    mainImage: null,
-    createdAt: '2026-12-05T21:15:00'
-  },
-  {
-    id: 1,
-    title: 'Привет, TopTest!',
-    description: 'Первый пост в новой ленте.',
-    content: 'Это тестовый пост, чтобы проверить, как выглядит карточка в ленте и на странице поста.',
-    authorId: 1,
-    mainImage: null,
-    createdAt: '2026-12-01T12:00:00'
-  }
-];
+var API_BASE = window.TOPTEST_API_BASE || 'http://localhost:8000';
 
 // ---------------------------------------------------------------------------
 // Вспомогательные функции
@@ -70,6 +14,60 @@ function formatDate(iso) {
   var d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function getToken() {
+  return localStorage.getItem('tt_token');
+}
+
+function clearAuth() {
+  localStorage.removeItem('tt_token');
+  localStorage.removeItem('tt_username');
+}
+
+function redirectToLogin() {
+  window.location.href = 'login.html';
+}
+
+function requireAuth() {
+  if (!getToken()) {
+    redirectToLogin();
+    return false;
+  }
+  return true;
+}
+
+function resolveImageUrl(mainImage) {
+  if (!mainImage || !mainImage.cdnUrl) return null;
+  var url = mainImage.cdnUrl;
+  if (/^https?:\/\//i.test(url)) return url;
+  return API_BASE + (url.charAt(0) === '/' ? url : '/' + url);
+}
+
+function apiFetch(path, options) {
+  options = options || {};
+  var headers = options.headers || {};
+  var token = getToken();
+
+  if (token) {
+    headers['X-Auth-Token'] = token;
+  }
+
+  if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  return fetch(API_BASE + path, {
+    method: options.method || 'GET',
+    headers: headers,
+    body: options.body
+  }).then(function (response) {
+    return response.json().catch(function () {
+      return {};
+    }).then(function (data) {
+      return { ok: response.ok, status: response.status, data: data };
+    });
+  });
 }
 
 // Показать ошибку под полем
@@ -94,6 +92,14 @@ function showFormError(text) {
   if (err) err.textContent = text || '';
 }
 
+// Сообщение в ленте
+function createMessage(text) {
+  var message = document.createElement('div');
+  message.className = 'feed-message';
+  message.textContent = text;
+  return message;
+}
+
 // ---------------------------------------------------------------------------
 // Страница входа (login.html)
 // ---------------------------------------------------------------------------
@@ -105,10 +111,11 @@ function initLoginPage() {
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     showFormError('');
+    hideFieldError('username-field', 'username-error');
+    hideFieldError('password-field', 'password-error');
 
     var username = getById('username').value.trim();
     var password = getById('password').value;
-
     var valid = true;
 
     // ФЛК: поле не может быть пустым
@@ -116,54 +123,51 @@ function initLoginPage() {
       showFieldError('username-field', 'username-error', 'Поле не может быть пустым');
       valid = false;
     } else {
-      hideFieldError('username-field', 'username-error');
-    }
+      // ФЛК: только латиница и цифры
+      if (!/^[a-zA-Z0-9]+$/.test(username)) {
+        showFieldError('username-field', 'username-error', 'Неправильный логин. Может состоять только из латинских букв и цифр, без спецсимволов');
+        valid = false;
+      }
 
-    // ФЛК: только латиница и цифры
-    if (username && !/^[a-zA-Z0-9]+$/.test(username)) {
-      showFieldError('username-field', 'username-error', 'Неправильный логин. Может состоять только из латинских букв и цифр, без спецсимволов');
-      valid = false;
-    }
-
-    // ФЛК: от 3 до 20 символов
-    if (username && (username.length < 3 || username.length > 20)) {
-      showFieldError('username-field', 'username-error', 'Неправильный логин. Может быть не менее 3 и не более 20 символов');
-      valid = false;
+      // ФЛК: от 3 до 20 символов
+      if (username.length < 3 || username.length > 20) {
+        showFieldError('username-field', 'username-error', 'Неправильный логин. Может быть не менее 3 и не более 20 символов');
+        valid = false;
+      }
     }
 
     if (!password) {
       showFieldError('password-field', 'password-error', 'Поле не может быть пустым');
       valid = false;
-    } else {
-      hideFieldError('password-field', 'password-error');
     }
 
     if (!valid) return;
 
-    // Отправка на бэкенд. Пока сервер не запущен, считаем вход успешным.
-    fetch('/login', {
+    apiFetch('/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username, password: password })
-    }).then(function (res) {
-      if (res.status === 401) {
+    }).then(function (result) {
+      if (result.status === 401) {
         showFormError('Проверьте логин и пароль');
         return;
       }
-      if (!res.ok) {
+
+      if (!result.ok) {
         showFormError('Ошибка. Попробуйте еще раз позже');
         return;
       }
-      return res.json();
-    }).then(function (data) {
-      if (data && data.token) {
-        localStorage.setItem('tt_token', data.token);
-        localStorage.setItem('tt_username', data.username);
+
+      if (!result.data || !result.data.token) {
+        showFormError('Ошибка. Попробуйте еще раз позже');
+        return;
       }
+
+      localStorage.setItem('tt_token', result.data.token);
+      localStorage.setItem('tt_username', result.data.username);
       window.location.href = 'posts.html';
     }).catch(function () {
-      // Бэкенд недоступен — прототип открывает ленту на мок-данных
-      window.location.href = 'posts.html';
+      showFormError('Ошибка. Попробуйте еще раз позже');
     });
   });
 }
@@ -171,6 +175,8 @@ function initLoginPage() {
 // ---------------------------------------------------------------------------
 // Страница регистрации (registration.html)
 // ---------------------------------------------------------------------------
+
+var registeredCredentials = null;
 
 function validateRegistration() {
   var firstName = getById('firstName').value.trim();
@@ -234,6 +240,12 @@ function validateRegistration() {
     }
   });
 
+  // Login: только латиница и цифры
+  if (username && !/^[a-zA-Z0-9]+$/.test(username)) {
+    showFieldError('username-field', 'username-error', 'Неправильный логин. Может состоять только из латинских букв и цифр, без спецсимволов');
+    valid = false;
+  }
+
   // Phone: 12 символов, цифры и + в начале
   if (phone && !/^\+[0-9]{11}$/.test(phone)) {
     showFieldError('phone-field', 'phone-error', 'Укажите верный номер телефона');
@@ -267,17 +279,26 @@ function validateRegistration() {
     }
   }
 
-  // Уникальность Login и Phone
-  var takenUser = MOCK_USERS.find(function (u) { return u.username === username; });
-  var takenPhone = MOCK_USERS.find(function (u) { return u.phone === phone; });
-  if (takenUser || takenPhone) {
-    var msg = 'Предоставленное имя пользователя "' + (takenUser ? username : '') + '" не является уникальным'
-      + (takenPhone ? ', предоставленный телефон "' + phone + '" не является уникальным' : '');
-    showFormError(msg);
-    valid = false;
+  return valid;
+}
+
+function showRegistrationErrors(data) {
+  if (data && data.error === 'validation unsuccessful' && Array.isArray(data.message)) {
+    data.message.forEach(function (item) {
+      if (item.path && getById(item.path + '-field')) {
+        showFieldError(item.path + '-field', item.path + '-error', item.message);
+      } else if (item.message) {
+        showFormError(item.message);
+      }
+    });
+    return;
   }
 
-  return valid;
+  if (data && data.message) {
+    showFormError(data.message);
+  } else {
+    showFormError('Ошибка. Попробуйте еще раз позже');
+  }
 }
 
 function initRegistrationPage() {
@@ -287,61 +308,79 @@ function initRegistrationPage() {
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     showFormError('');
+    registeredCredentials = null;
 
     if (!validateRegistration()) return;
 
-    // Отправка на бэкенд. Пока сервера нет — просто показываем креды.
+    var username = getById('username').value.trim();
+    var password = getById('password').value;
     var formData = new FormData(form);
-    fetch('/registration', {
+
+    apiFetch('/registration', {
       method: 'POST',
       body: formData
-    }).then(function (res) {
-      if (res.ok) return res.json();
-      return res.json().then(function (err) { throw err; });
-    }).then(function (data) {
-      showCredentials();
+    }).then(function (result) {
+      if (!result.ok) {
+        if (result.status === 400) {
+          showRegistrationErrors(result.data);
+        } else {
+          showFormError('Ошибка. Попробуйте еще раз позже');
+        }
+        return;
+      }
+
+      registeredCredentials = { username: username, password: password };
+      showCredentials(true);
     }).catch(function () {
-      // Бэкенд недоступен — прототип показывает креды локально
-      showCredentials();
+      showFormError('Ошибка. Попробуйте еще раз позже');
     });
   });
 
-  // Ключик: показать креды по клику
+  // Ключик: показать/скрыть креды
   getById('show-credentials').addEventListener('click', function () {
-    showCredentials();
+    showCredentials(false);
   });
 }
 
-function showCredentials() {
-  var login = getById('username').value.trim();
-  var password = getById('password').value;
+function showCredentials(forceShow) {
+  var login = registeredCredentials ? registeredCredentials.username : getById('username').value.trim();
+  var password = registeredCredentials ? registeredCredentials.password : getById('password').value;
   var block = getById('credentials');
 
   getById('credentials-login').textContent = login || '(не указан)';
   getById('credentials-password').textContent = password || '(не указан)';
-  block.classList.add('show');
+
+  if (forceShow === true) {
+    block.classList.add('show');
+  } else {
+    block.classList.toggle('show');
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Лента постов (posts.html)
 // ---------------------------------------------------------------------------
 
-function renderPosts() {
+function renderPostCards(posts) {
   var grid = getById('posts-grid');
-  if (!grid) return;
-
   grid.innerHTML = '';
 
-  MOCK_POSTS.forEach(function (post) {
-    var card = document.createElement('div');
+  if (!posts.length) {
+    grid.appendChild(createMessage('Постов пока нет'));
+    return;
+  }
+
+  posts.forEach(function (post) {
+    var card = document.createElement('article');
     card.className = 'post-card';
     card.title = post.title;
 
+    var imageUrl = resolveImageUrl(post.mainImage);
     var media;
-    if (post.mainImage && post.mainImage.cdnUrl) {
+    if (imageUrl) {
       media = document.createElement('img');
       media.className = 'post-card-img';
-      media.src = post.mainImage.cdnUrl;
+      media.src = imageUrl;
       media.alt = post.title;
     } else {
       media = document.createElement('div');
@@ -366,10 +405,42 @@ function renderPosts() {
     card.appendChild(body);
 
     card.addEventListener('click', function () {
-      window.location.href = 'post.html?id=' + post.id;
+      window.location.href = 'post.html?id=' + encodeURIComponent(post.id);
     });
 
     grid.appendChild(card);
+  });
+}
+
+function initPostsPage() {
+  var grid = getById('posts-grid');
+  if (!grid) return;
+  if (!requireAuth()) return;
+
+  grid.innerHTML = '';
+  grid.appendChild(createMessage('Загрузка...'));
+
+  apiFetch('/posts').then(function (result) {
+    if (result.status === 403) {
+      clearAuth();
+      redirectToLogin();
+      return;
+    }
+
+    if (!result.ok || !Array.isArray(result.data)) {
+      grid.innerHTML = '';
+      grid.appendChild(createMessage('Не удалось загрузить ленту. Попробуйте позже.'));
+      return;
+    }
+
+    var posts = result.data.slice().sort(function (a, b) {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+
+    renderPostCards(posts);
+  }).catch(function () {
+    grid.innerHTML = '';
+    grid.appendChild(createMessage('Ошибка. Попробуйте еще раз позже'));
   });
 }
 
@@ -377,17 +448,9 @@ function renderPosts() {
 // Страница поста (post.html)
 // ---------------------------------------------------------------------------
 
-function renderPost() {
+function renderPostView(post) {
   var view = getById('post-view');
-  if (!view) return;
-
-  var id = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
-  var post = MOCK_POSTS.find(function (p) { return p.id === id; });
-
-  if (!post) {
-    view.innerHTML = '<p>Пост не найден</p>';
-    return;
-  }
+  view.innerHTML = '';
 
   var date = document.createElement('p');
   date.className = 'post-date';
@@ -396,10 +459,11 @@ function renderPost() {
   var title = document.createElement('h1');
   title.textContent = post.title;
 
+  var imageUrl = resolveImageUrl(post.mainImage);
   var media;
-  if (post.mainImage && post.mainImage.cdnUrl) {
+  if (imageUrl) {
     media = document.createElement('img');
-    media.src = post.mainImage.cdnUrl;
+    media.src = imageUrl;
     media.alt = post.title;
   } else {
     media = document.createElement('div');
@@ -417,6 +481,60 @@ function renderPost() {
   view.appendChild(content);
 }
 
+function initPostPage() {
+  var view = getById('post-view');
+  if (!view) return;
+  if (!requireAuth()) return;
+
+  var id = parseInt(new URLSearchParams(window.location.search).get('id'), 10);
+  view.innerHTML = '';
+
+  if (!id || isNaN(id)) {
+    var notFound = document.createElement('p');
+    notFound.className = 'post-error';
+    notFound.textContent = 'Такого поста не существует';
+    view.appendChild(notFound);
+    return;
+  }
+
+  view.appendChild(createMessage('Загрузка...'));
+
+  apiFetch('/posts/' + id).then(function (result) {
+    if (result.status === 403) {
+      clearAuth();
+      redirectToLogin();
+      return;
+    }
+
+    if (result.status === 404) {
+      view.innerHTML = '';
+      var notFound = document.createElement('p');
+      notFound.className = 'post-error';
+      notFound.textContent = 'Такого поста не существует';
+      view.appendChild(notFound);
+      return;
+    }
+
+    if (!result.ok) {
+      view.innerHTML = '';
+      var error = document.createElement('p');
+      error.className = 'post-error';
+      error.textContent = 'Ошибка. Попробуйте еще раз позже';
+      view.appendChild(error);
+      return;
+    }
+
+    document.title = result.data.title + ' — TopTest';
+    renderPostView(result.data);
+  }).catch(function () {
+    view.innerHTML = '';
+    var error = document.createElement('p');
+    error.className = 'post-error';
+    error.textContent = 'Ошибка. Попробуйте еще раз позже';
+    view.appendChild(error);
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Создание поста (create_post.html)
 // ---------------------------------------------------------------------------
@@ -426,6 +544,7 @@ var MAX_DESCRIPTION = 100;
 var MAX_CONTENT = 1000;
 var MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2Mb
 var ALLOWED_EXT = ['jpg', 'jpeg', 'png'];
+var selectedImage = null;
 
 function bindCounter(inputId, counterId, max, message) {
   var input = getById(inputId);
@@ -436,38 +555,58 @@ function bindCounter(inputId, counterId, max, message) {
   input.addEventListener('paste', function (event) {
     event.preventDefault();
     var text = (event.clipboardData || window.clipboardData).getData('text');
+    var tooLong = text.length > max;
     input.value = text.slice(0, max);
     input.dispatchEvent(new Event('input'));
+    if (tooLong) {
+      err.textContent = message;
+    }
   });
 
   input.addEventListener('input', function () {
     counter.textContent = input.value.length + ' / ' + max;
-    // Пользователь упёрся в лимит — показываем подсказку
-    if (input.value.length >= max) {
+    if (input.value.length > max) {
       err.textContent = message;
-    } else {
+    } else if (err.textContent === message) {
       err.textContent = '';
     }
   });
+}
+
+function clearImagePreview() {
+  var preview = getById('dropzone-preview');
+  if (preview) {
+    preview.src = '';
+    preview.style.display = 'none';
+  }
 }
 
 function handleImageFile(file) {
   var err = getById('image-error');
   err.textContent = '';
 
-  if (!file) return;
+  if (!file) {
+    selectedImage = null;
+    clearImagePreview();
+    return false;
+  }
 
   var ext = (file.name.split('.').pop() || '').toLowerCase();
   if (ALLOWED_EXT.indexOf(ext) === -1) {
+    selectedImage = null;
+    clearImagePreview();
     err.textContent = 'Только jpg, jpeg, png';
-    return;
+    return false;
   }
 
   if (file.size > MAX_IMAGE_SIZE) {
+    selectedImage = null;
+    clearImagePreview();
     err.textContent = 'Максимальный размер 2Mb';
-    return;
+    return false;
   }
 
+  selectedImage = file;
   var reader = new FileReader();
   reader.onload = function (event) {
     var preview = getById('dropzone-preview');
@@ -475,11 +614,29 @@ function handleImageFile(file) {
     preview.style.display = 'block';
   };
   reader.readAsDataURL(file);
+  return true;
+}
+
+function showCreatePostError(message) {
+  var text = message || 'Ошибка. Попробуйте еще раз позже';
+
+  if (text === '40 символов максимум') {
+    showFieldError('title-field', 'title-error', text);
+  } else if (text === '100 символов максимум') {
+    showFieldError('description-field', 'description-error', text);
+  } else if (text === '1000 символов максимум') {
+    showFieldError('content-field', 'content-error', text);
+  } else if (text === 'Только jpg, jpeg, png' || text === 'Максимальный размер 2Mb') {
+    getById('image-error').textContent = text;
+  } else {
+    showFormError(text);
+  }
 }
 
 function initCreatePostPage() {
   var form = getById('create-post-form');
   if (!form) return;
+  if (!requireAuth()) return;
 
   bindCounter('title', 'title-counter', MAX_TITLE, '40 символов максимум');
   bindCounter('description', 'description-counter', MAX_DESCRIPTION, '100 символов максимум');
@@ -494,7 +651,9 @@ function initCreatePostPage() {
   });
 
   imageInput.addEventListener('change', function () {
-    handleImageFile(imageInput.files[0]);
+    if (!handleImageFile(imageInput.files[0])) {
+      imageInput.value = '';
+    }
   });
 
   // Drag & drop
@@ -516,31 +675,71 @@ function initCreatePostPage() {
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     showFormError('');
+    hideFieldError('title-field', 'title-error');
+    hideFieldError('description-field', 'description-error');
+    hideFieldError('content-field', 'content-error');
 
     var title = getById('title').value.trim();
     var description = getById('description').value.trim();
     var content = getById('content').value.trim();
 
-    // Пост не может быть пустым: Title, Description, Content обязательны
+    // Пост не может быть пустым
     if (!title || !description || !content) {
       showFormError('Невозможно создать пустой пост');
       return;
     }
 
-    // Отправка на бэкенд. Пока сервера нет — открываем страницу поста.
-    var formData = new FormData(form);
-    fetch('/createPost', {
+    if (title.length > MAX_TITLE) {
+      showFieldError('title-field', 'title-error', '40 символов максимум');
+      return;
+    }
+
+    if (description.length > MAX_DESCRIPTION) {
+      showFieldError('description-field', 'description-error', '100 символов максимум');
+      return;
+    }
+
+    if (content.length > MAX_CONTENT) {
+      showFieldError('content-field', 'content-error', '1000 символов максимум');
+      return;
+    }
+
+    var formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('content', content);
+
+    if (selectedImage) {
+      formData.append('image', selectedImage, selectedImage.name);
+    }
+
+    apiFetch('/createPost', {
       method: 'POST',
-      headers: { 'X-Auth-Token': localStorage.getItem('tt_token') || '' },
       body: formData
-    }).then(function (res) {
-      if (res.ok) return res.json();
-      throw new Error('request failed');
-    }).then(function (data) {
-      window.location.href = 'post.html?id=' + (data.item ? data.item.id : MOCK_POSTS.length + 1);
+    }).then(function (result) {
+      if (result.status === 403) {
+        clearAuth();
+        redirectToLogin();
+        return;
+      }
+
+      if (!result.ok) {
+        if (result.status === 400) {
+          showCreatePostError(result.data && result.data.message);
+        } else {
+          showFormError('Ошибка. Попробуйте еще раз позже');
+        }
+        return;
+      }
+
+      if (!result.data || !result.data.item || !result.data.item.id) {
+        showFormError('Ошибка. Попробуйте еще раз позже');
+        return;
+      }
+
+      window.location.href = 'post.html?id=' + encodeURIComponent(result.data.item.id);
     }).catch(function () {
-      // Мок: следующий id после существующих
-      window.location.href = 'post.html?id=' + (MOCK_POSTS.length + 1);
+      showFormError('Ошибка. Попробуйте еще раз позже');
     });
   });
 }
@@ -552,7 +751,7 @@ function initCreatePostPage() {
 document.addEventListener('DOMContentLoaded', function () {
   initLoginPage();
   initRegistrationPage();
-  renderPosts();
-  renderPost();
+  initPostsPage();
+  initPostPage();
   initCreatePostPage();
 });

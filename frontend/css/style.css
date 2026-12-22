@@ -248,6 +248,7 @@ a:hover {
 .post-view .post-content {
   line-height: 1.6;
   font-size: 16px;
+  white-space: pre-wrap;
 }
 
 .post-view .img-placeholder {
@@ -310,6 +311,20 @@ a:hover {
   max-height: 220px;
   margin-top: 10px;
   border-radius: 6px;
+}
+
+.feed-message {
+  grid-column: 1 / -1;
+  padding: 32px 16px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 15px;
+}
+
+.post-view .post-error {
+  margin: 0;
+  color: #6b7280;
+  font-size: 16px;
 }
 
 /* Мобильная версия: одна карточка в ряд */
