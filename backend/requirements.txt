@@ -6,3 +6,7 @@ python-multipart
 psycopg2-binary
 httpx
 coverage
+requests
+pytest
+playwright
+pytest-playwright
