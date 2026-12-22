@@ -27,6 +27,7 @@ test_toptest.db
 # Загруженные файлы
 uploads/*
 !uploads/.gitkeep
+backend/uploads/
 
 # IDE / секреты
 .vscode/
