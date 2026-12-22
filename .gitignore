@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+htmlcov_summary.html
+
+# Базы данных
+*.db
+*.sqlite3
+toptest.db
+test_toptest.db
+
+# Загруженные файлы
+uploads/*
+!uploads/.gitkeep
+
+# IDE / секреты
+.vscode/
+.idea/
+.env
+
+# ОС
+.DS_Store
+Thumbs.db

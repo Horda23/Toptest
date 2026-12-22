@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial, Helvetica, sans-serif">
+  <!-- Фон -->
+  <rect width="1440" height="900" fill="#f4f5f7"/>
+
+  <!-- Карточка регистрации -->
+  <rect x="520" y="30" width="400" height="690" rx="8" fill="#ffffff" stroke="#e0e3e8"/>
+  <text x="720" y="82" text-anchor="middle" font-size="26" font-weight="bold" fill="#1f2328">TopTest</text>
+  <text x="720" y="108" text-anchor="middle" font-size="14" fill="#6b7280">Регистрация</text>
+
+  <!-- First Name -->
+  <text x="550" y="156" font-size="14" font-weight="bold" fill="#1f2328">First Name</text>
+  <rect x="550" y="166" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="565" y="192" font-size="14" fill="#9aa0a6">Иван</text>
+
+  <!-- Last Name -->
+  <text x="550" y="228" font-size="14" font-weight="bold" fill="#1f2328">Last Name</text>
+  <rect x="550" y="238" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="565" y="264" font-size="14" fill="#9aa0a6">Петров</text>
+
+  <!-- Login -->
+  <text x="550" y="300" font-size="14" font-weight="bold" fill="#1f2328">Login</text>
+  <rect x="550" y="310" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="565" y="336" font-size="14" fill="#9aa0a6">goshgosh</text>
+
+  <!-- Phone -->
+  <text x="550" y="372" font-size="14" font-weight="bold" fill="#1f2328">Phone</text>
+  <rect x="550" y="382" width="340" height="40" rx="6" fill="#ffffff" stroke="#d93025"/>
+  <text x="565" y="408" font-size="14" fill="#9aa0a6">+89778019999</text>
+  <text x="550" y="442" font-size="13" fill="#d93025">Укажите верный номер телефона</text>
+
+  <!-- BirthDay -->
+  <text x="550" y="474" font-size="14" font-weight="bold" fill="#1f2328">BirthDay</text>
+  <rect x="550" y="484" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="565" y="510" font-size="14" fill="#9aa0a6">2000-01-15</text>
+
+  <!-- Password -->
+  <text x="550" y="546" font-size="14" font-weight="bold" fill="#1f2328">Password</text>
+  <rect x="550" y="556" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <circle cx="568" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="582" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="596" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="610" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="624" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="638" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="652" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="666" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="680" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="694" cy="576" r="3.5" fill="#9aa0a6"/>
+  <circle cx="708" cy="576" r="3.5" fill="#9aa0a6"/>
+
+  <!-- New Avatar -->
+  <text x="550" y="618" font-size="14" font-weight="bold" fill="#1f2328">New Avatar <tspan font-weight="normal" fill="#8b929a">(необязательное)</tspan></text>
+  <rect x="550" y="628" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="565" y="654" font-size="14" fill="#9aa0a6">Выбрать файл</text>
+
+  <!-- Кнопка регистрации и ключик -->
+  <rect x="550" y="708" width="240" height="44" rx="6" fill="#1a73e8"/>
+  <text x="670" y="736" text-anchor="middle" font-size="15" fill="#ffffff">Зарегистрироваться</text>
+  <rect x="806" y="708" width="40" height="44" rx="6" fill="#ffffff" stroke="#1a73e8"/>
+  <g stroke="#1a73e8" stroke-width="2" fill="none">
+    <circle cx="820" cy="725" r="5"/>
+    <path d="M825 725 L838 725"/>
+    <path d="M838 725 L838 731"/>
+    <path d="M831 725 L831 731"/>
+  </g>
+
+  <!-- Блок с кредами -->
+  <rect x="550" y="780" width="340" height="52" rx="6" fill="#e8f0fe" stroke="#aecbfa"/>
+  <text x="565" y="800" font-size="13" fill="#1f2328">Логин: <tspan font-family="Consolas, monospace">goshgosh</tspan></text>
+  <text x="565" y="820" font-size="13" fill="#1f2328">Пароль: <tspan font-family="Consolas, monospace">Qwerty123!</tspan></text>
+
+  <!-- Ссылка на вход -->
+  <text x="720" y="868" text-anchor="middle" font-size="14" fill="#6b7280">Уже есть аккаунт? <tspan fill="#1a73e8">Вход</tspan></text>
+</svg>

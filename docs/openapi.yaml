@@ -1,0 +1,414 @@
+openapi: 3.0.3
+info:
+  title: TopTest API
+  description: |
+    API ленты размещения постов TopTest.
+    Регистрация и авторизация пользователей, создание постов и просмотр ленты.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Локальный сервер разработки
+
+tags:
+  - name: auth
+    description: Регистрация и авторизация
+  - name: posts
+    description: Посты
+
+paths:
+  /registration:
+    post:
+      tags:
+        - auth
+      summary: Регистрация пользователя
+      description: Создаёт нового пользователя и записывает его в БД.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - username
+                - phone
+                - birthDay
+                - password
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Аватарка пользователя. Необязательное поле.
+                firstName:
+                  type: string
+                  description: Имя.
+                lastName:
+                  type: string
+                  description: Фамилия.
+                username:
+                  type: string
+                  description: Логин.
+                phone:
+                  type: string
+                  description: Номер телефона.
+                birthDay:
+                  type: string
+                  format: date
+                  description: Дата рождения в формате YYYY-MM-DD.
+                password:
+                  type: string
+                  description: Пароль.
+      responses:
+        '200':
+          description: Пользователь успешно создан.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item:
+                    $ref: '#/components/schemas/RegisteredUser'
+              example:
+                item:
+                  id: 1
+                  username: goshgosh
+                  status: active
+        '400':
+          description: Ошибка валидации.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              example:
+                error: validation unsuccessful
+                code: 400
+                message:
+                  - message: Логин уже занят
+                    path: username
+                    code: "2"
+
+  /login:
+    post:
+      tags:
+        - auth
+      summary: Авторизация пользователя
+      description: Проверяет пару логин/пароль и выдаёт токен.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Успешная авторизация.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                id: 1
+                username: goshgosh
+                token: 8d5f1c2a9e
+                roles:
+                  - R_USER
+        '400':
+          description: Не переданы обязательные ключи.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: critical
+                code: 400
+                message: The key "password" must be provided.
+        '401':
+          description: Неверные креды.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: Invalid credentials.
+                code: 401
+                message: ""
+
+  /createPost:
+    post:
+      tags:
+        - posts
+      summary: Создание поста
+      description: Создаёт пост от имени авторизованного пользователя.
+      security:
+        - apiAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - title
+                - description
+                - content
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Фото поста. Форматы png, jpg, jpeg, размер до 2Mb. Необязательное поле.
+                title:
+                  type: string
+                  maxLength: 40
+                  description: Заголовок поста.
+                description:
+                  type: string
+                  maxLength: 100
+                  description: Описание поста.
+                content:
+                  type: string
+                  maxLength: 1000
+                  description: Текст поста.
+      responses:
+        '200':
+          description: Пост успешно создан.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item:
+                    $ref: '#/components/schemas/Post'
+        '400':
+          description: Не заполнены обязательные поля.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: critical
+                code: 400
+                message: Невозможно создать пост, заполните поля
+        '403':
+          description: Нет токена или токен недействителен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: Необходимо авторизоваться
+                code: 403
+                message: No API token provided or is not valid
+
+  /posts:
+    get:
+      tags:
+        - posts
+      summary: Список постов
+      description: Возвращает все посты, отсортированные от новых к старым.
+      security:
+        - apiAuth: []
+      responses:
+        '200':
+          description: Список постов.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '403':
+          description: Нет токена или токен недействителен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: Необходимо авторизоваться
+                code: 403
+                message: No API token provided or is not valid
+
+  /posts/{post_id}:
+    get:
+      tags:
+        - posts
+      summary: Пост по id
+      description: Возвращает один пост по его идентификатору.
+      security:
+        - apiAuth: []
+      parameters:
+        - name: post_id
+          in: path
+          required: true
+          description: Идентификатор поста.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Найденный пост.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '403':
+          description: Нет токена или токен недействителен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: Необходимо авторизоваться
+                code: 403
+                message: No API token provided or is not valid
+        '404':
+          description: Пост не найден.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: critical
+                code: 404
+                message: Такого поста не существует
+
+components:
+  securitySchemes:
+    apiAuth:
+      type: apiKey
+      in: header
+      name: X-Auth-Token
+      description: Токен, полученный при авторизации.
+
+  schemas:
+    RegisteredUser:
+      type: object
+      description: Данные созданного пользователя.
+      properties:
+        id:
+          type: integer
+          description: Идентификатор пользователя.
+        username:
+          type: string
+          description: Логин.
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          description: Статус пользователя.
+      required:
+        - id
+        - username
+        - status
+
+    LoginResponse:
+      type: object
+      description: Ответ авторизации.
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        token:
+          type: string
+          description: Токен для заголовка X-Auth-Token.
+        roles:
+          type: array
+          items:
+            type: string
+          description: Роли пользователя.
+      required:
+        - id
+        - username
+        - token
+        - roles
+
+    Post:
+      type: object
+      description: Пост в ленте.
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        content:
+          type: string
+        authorId:
+          type: integer
+        mainImage:
+          $ref: '#/components/schemas/MainImage'
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - content
+        - authorId
+        - mainImage
+        - createdAt
+
+    MainImage:
+      type: object
+      description: Главное изображение поста.
+      properties:
+        id:
+          type: integer
+        cdnUrl:
+          type: string
+          description: Ссылка на изображение.
+      required:
+        - id
+        - cdnUrl
+
+    ValidationError:
+      type: object
+      description: Ошибка валидации при регистрации.
+      properties:
+        error:
+          type: string
+        code:
+          type: integer
+        message:
+          type: array
+          description: "Список ошибок по полям. code: 1 — не заполнено обязательное поле, 2 — не уникальный логин, 3 — не заполнено ни одно поле."
+          items:
+            type: object
+            properties:
+              message:
+                type: string
+              path:
+                type: string
+                description: Поле, к которому относится ошибка.
+              code:
+                type: string
+      required:
+        - error
+        - code
+        - message
+
+    ApiError:
+      type: object
+      description: Стандартная ошибка API.
+      properties:
+        error:
+          type: string
+        code:
+          type: integer
+        message:
+          type: string
+      required:
+        - error
+        - code
+        - message

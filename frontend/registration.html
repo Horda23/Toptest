@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — TopTest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1 class="auth-title">TopTest</h1>
+      <p class="auth-subtitle">Регистрация</p>
+
+      <form id="registration-form" novalidate>
+        <div class="field" id="firstName-field">
+          <label for="firstName">First Name</label>
+          <input type="text" id="firstName" name="firstName">
+          <span class="field-error" id="firstName-error"></span>
+        </div>
+
+        <div class="field" id="lastName-field">
+          <label for="lastName">Last Name</label>
+          <input type="text" id="lastName" name="lastName">
+          <span class="field-error" id="lastName-error"></span>
+        </div>
+
+        <div class="field" id="username-field">
+          <label for="username">Login</label>
+          <input type="text" id="username" name="username">
+          <span class="field-error" id="username-error"></span>
+        </div>
+
+        <div class="field" id="phone-field">
+          <label for="phone">Phone</label>
+          <input type="tel" id="phone" name="phone" placeholder="+71234567890">
+          <span class="field-error" id="phone-error"></span>
+        </div>
+
+        <div class="field" id="birthDay-field">
+          <label for="birthDay">BirthDay</label>
+          <input type="date" id="birthDay" name="birthDay">
+          <span class="field-error" id="birthDay-error"></span>
+        </div>
+
+        <div class="field" id="password-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password">
+          <span class="field-error" id="password-error"></span>
+        </div>
+
+        <div class="field" id="avatar-field">
+          <label for="avatar">New Avatar <span class="optional">(необязательное)</span></label>
+          <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg">
+          <span class="field-error" id="avatar-error"></span>
+        </div>
+
+        <span class="form-error" id="form-error"></span>
+
+        <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+      </form>
+
+      <button type="button" class="btn" id="show-credentials" title="Показать креды">
+        <span class="key-icon">&#128273;</span> Креды
+      </button>
+
+      <div class="credentials" id="credentials">
+        <p>Логин: <code id="credentials-login"></code></p>
+        <p>Пароль: <code id="credentials-password"></code></p>
+      </div>
+
+      <p class="auth-link">Уже есть аккаунт? <a href="login.html">Вход</a></p>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

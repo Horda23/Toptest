@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial, Helvetica, sans-serif">
+  <!-- Фон -->
+  <rect width="1440" height="900" fill="#f4f5f7"/>
+
+  <!-- Карточка входа -->
+  <rect x="520" y="180" width="400" height="500" rx="8" fill="#ffffff" stroke="#e0e3e8"/>
+  <text x="720" y="232" text-anchor="middle" font-size="26" font-weight="bold" fill="#1f2328">TopTest</text>
+  <text x="720" y="258" text-anchor="middle" font-size="14" fill="#6b7280">Вход в аккаунт</text>
+
+  <!-- Поле Логин -->
+  <text x="550" y="306" font-size="14" font-weight="bold" fill="#1f2328">Логин</text>
+  <rect x="550" y="316" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <text x="565" y="342" font-size="14" fill="#9aa0a6">goshgosh</text>
+  <text x="550" y="376" font-size="13" fill="#d93025">Поле не может быть пустым</text>
+
+  <!-- Поле Пароль -->
+  <text x="550" y="416" font-size="14" font-weight="bold" fill="#1f2328">Пароль</text>
+  <rect x="550" y="426" width="340" height="40" rx="6" fill="#ffffff" stroke="#ccd1d9"/>
+  <circle cx="568" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="582" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="596" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="610" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="624" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="638" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="652" cy="446" r="3.5" fill="#9aa0a6"/>
+  <circle cx="666" cy="446" r="3.5" fill="#9aa0a6"/>
+
+  <!-- Кнопка Login -->
+  <rect x="550" y="508" width="340" height="44" rx="6" fill="#1a73e8"/>
+  <text x="720" y="536" text-anchor="middle" font-size="15" fill="#ffffff">Login</text>
+
+  <!-- Ссылка на регистрацию -->
+  <text x="720" y="596" text-anchor="middle" font-size="14" fill="#6b7280">Нет аккаунта? <tspan fill="#1a73e8">Регистрация</tspan></text>
+
+  <!-- Место под ошибку бэкенда -->
+  <text x="720" y="640" text-anchor="middle" font-size="13" fill="#d93025">Проверьте логин и пароль</text>
+</svg>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Создать пост — TopTest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1>Новый пост</h1>
+      <a href="posts.html" class="btn">Назад</a>
+    </header>
+
+    <form class="create-form" id="create-post-form" novalidate>
+      <div class="dropzone" id="dropzone">
+        <p>Перетащите фото сюда или нажмите для выбора</p>
+        <p class="hint">Только jpg, jpeg, png · до 2Mb</p>
+        <img id="dropzone-preview" alt="" style="display:none">
+      </div>
+      <input type="file" id="image-input" accept="image/png,image/jpeg" style="display:none">
+      <span class="field-error" id="image-error"></span>
+
+      <div class="field" id="title-field">
+        <label for="title">Title</label>
+        <textarea id="title" name="title" rows="2" maxlength="40"></textarea>
+        <span class="counter" id="title-counter">0 / 40</span>
+        <span class="field-error" id="title-error"></span>
+      </div>
+
+      <div class="field" id="description-field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" maxlength="100"></textarea>
+        <span class="counter" id="description-counter">0 / 100</span>
+        <span class="field-error" id="description-error"></span>
+      </div>
+
+      <div class="field" id="content-field">
+        <label for="content">Content</label>
+        <textarea id="content" name="content" rows="6" maxlength="1000"></textarea>
+        <span class="counter" id="content-counter">0 / 1000</span>
+        <span class="field-error" id="content-error"></span>
+      </div>
+
+      <span class="form-error" id="form-error"></span>
+
+      <button type="submit" class="btn btn-primary btn-block">Save</button>
+    </form>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
