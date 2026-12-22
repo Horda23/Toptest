@@ -25,8 +25,7 @@ toptest.db
 test_toptest.db
 
 # Загруженные файлы
-uploads/*
-!uploads/.gitkeep
+uploads/
 backend/uploads/
 
 # IDE / секреты
