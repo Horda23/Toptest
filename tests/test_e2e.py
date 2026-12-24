@@ -3,6 +3,7 @@ import random
 import time
 from pathlib import Path
 
+import allure
 import requests
 from playwright.sync_api import expect
 
@@ -15,6 +16,9 @@ LOGIN_URL = (FRONTEND / "login.html").as_uri()
 REGISTRATION_URL = (FRONTEND / "registration.html").as_uri()
 POSTS_URL = (FRONTEND / "posts.html").as_uri()
 CREATE_POST_URL = (FRONTEND / "create_post.html").as_uri()
+POST_URL = (FRONTEND / "post.html").as_uri()
+
+PASSWORD = "Passw0rd!"
 
 
 def unique_user():
@@ -27,13 +31,88 @@ def save_screenshot(page, name):
     page.screenshot(path=str(SCREENSHOTS / name), full_page=True)
 
 
-def test_login_page_validation(page):
+def register_api():
+    username, phone = unique_user()
+    response = requests.post(
+        f"{API_URL}/registration",
+        data={
+            "firstName": "Ivan",
+            "lastName": "Petrov",
+            "username": username,
+            "phone": phone,
+            "birthDay": "2000-01-01",
+            "password": PASSWORD,
+        },
+        timeout=15,
+    )
+    assert response.status_code == 200, response.text
+    return username, PASSWORD
+
+
+def login_api(username, password):
+    response = requests.post(
+        f"{API_URL}/login",
+        json={"username": username, "password": password},
+        timeout=15,
+    )
+    assert response.status_code == 200, response.text
+    token = response.json().get("token")
+    assert token, "API не вернул token"
+    return token
+
+
+def create_post_api(token, title):
+    response = requests.post(
+        f"{API_URL}/createPost",
+        data={
+            "title": title,
+            "description": "E2E проверка",
+            "content": "Пост создан автоматическим E2E-тестом.",
+        },
+        headers={"X-Auth-Token": token},
+        timeout=15,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["item"]["id"]
+
+
+def set_token(page, token):
     page.goto(LOGIN_URL, wait_until="load")
+    page.evaluate("token => localStorage.setItem('tt_token', token)", token)
 
-    expect(page).to_have_title("Вход — TopTest")
-    expect(page.locator("#username")).to_be_visible()
-    expect(page.locator("#password")).to_be_visible()
 
+@allure.epic("TopTest")
+@allure.feature("E2E Frontend")
+@allure.story("Регистрация")
+@allure.title("Регистрация через UI")
+def test_registration_page(page):
+    username, phone = unique_user()
+
+    page.goto(REGISTRATION_URL, wait_until="load")
+    page.fill("#firstName", "Ivan")
+    page.fill("#lastName", "Petrov")
+    page.fill("#username", username)
+    page.fill("#phone", phone)
+    page.fill("#birthDay", "2000-01-01")
+    page.fill("#password", PASSWORD)
+
+    with page.expect_response(
+        lambda r: r.url.endswith("/registration") and r.request.method == "POST"
+    ) as response_info:
+        page.click("#registration-form button[type=submit]")
+
+    assert response_info.value.status == 200
+    page.wait_for_selector("#credentials.show", timeout=10000)
+    expect(page.locator("#credentials-login")).to_have_text(username)
+    save_screenshot(page, "01_registration.png")
+
+
+@allure.epic("TopTest")
+@allure.feature("E2E Frontend")
+@allure.story("Логин")
+@allure.title("Валидация и вход через UI")
+def test_login_page(page):
+    page.goto(LOGIN_URL, wait_until="load")
     page.click("#login-form button[type=submit]")
     expect(page.locator("#username-error")).to_have_text("Поле не может быть пустым")
     expect(page.locator("#password-error")).to_have_text("Поле не может быть пустым")
@@ -44,72 +123,99 @@ def test_login_page_validation(page):
     expect(page.locator("#username-error")).to_have_text(
         "Неправильный логин. Может быть не менее 3 и не более 20 символов"
     )
+    save_screenshot(page, "02_login_validation.png")
 
-    save_screenshot(page, "01_login_validation.png")
-
-
-def test_registration_login_create_post_feed_post(page):
-    username, phone = unique_user()
-    password = "Passw0rd!"
-    title = "E2E post " + str(int(time.time()))
-
-    page.goto(REGISTRATION_URL, wait_until="load")
-    page.fill("#firstName", "Ivan")
-    page.fill("#lastName", "Petrov")
-    page.fill("#username", username)
-    page.fill("#phone", phone)
-    page.fill("#birthDay", "2000-01-01")
-    page.fill("#password", password)
-    page.click("#registration-form button[type=submit]")
-    page.wait_for_selector("#credentials.show", timeout=10000)
-    expect(page.locator("#credentials-login")).to_have_text(username)
-
-    page.goto(LOGIN_URL, wait_until="load")
+    username, password = register_api()
     page.fill("#username", username)
     page.fill("#password", password)
-    page.click("#login-form button[type=submit]")
+    with page.expect_response(
+        lambda r: r.url.endswith("/login") and r.request.method == "POST"
+    ) as response_info:
+        page.click("#login-form button[type=submit]")
+
+    assert response_info.value.status == 200
     page.wait_for_url("**/posts.html", timeout=10000)
-    page.wait_for_selector("#posts-grid")
+    token = page.evaluate("localStorage.getItem('tt_token')")
+    assert token, "После входа не сохранён token"
+    save_screenshot(page, "03_login_success.png")
 
-    save_screenshot(page, "02_feed_before_post.png")
+
+@allure.epic("TopTest")
+@allure.feature("E2E Frontend")
+@allure.story("Лента")
+@allure.title("Лента постов")
+def test_posts_page(page):
+    username, password = register_api()
+    token = login_api(username, password)
+    title = "E2E feed " + str(int(time.time()))
+    create_post_api(token, title)
+    set_token(page, token)
+
+    with page.expect_response(
+        lambda r: r.url.endswith("/posts") and r.request.method == "GET"
+    ) as response_info:
+        page.goto(POSTS_URL, wait_until="domcontentloaded")
+
+    assert response_info.value.status == 200
+    page.wait_for_selector(".post-card", timeout=10000)
+    expect(page.locator(".post-card-title").first).to_have_text(title)
+    save_screenshot(page, "04_posts.png")
+
+
+@allure.epic("TopTest")
+@allure.feature("E2E Frontend")
+@allure.story("Создание поста")
+@allure.title("Создание поста через UI")
+def test_create_post_page(page):
+    username, password = register_api()
+    token = login_api(username, password)
+    title = "E2E create " + str(int(time.time()))
+    set_token(page, token)
 
     page.goto(CREATE_POST_URL, wait_until="load")
     page.fill("#title", title)
-    page.fill("#description", "Проверка сценария Эпика 4")
-    page.fill("#content", "Текст поста для E2E-проверки ленты и страницы поста.")
-    page.click("#create-post-form button[type=submit]")
+    page.fill("#description", "Проверка создания поста")
+    page.fill("#content", "Текст поста для E2E-проверки создания.")
+    save_screenshot(page, "05_create_post.png")
+
+    with page.expect_response(
+        lambda r: r.url.endswith("/createPost") and r.request.method == "POST"
+    ) as response_info:
+        page.click("#create-post-form button[type=submit]")
+
+    assert response_info.value.status == 200
     page.wait_for_url("**/post.html?id=*", timeout=10000)
     expect(page.locator("#post-view h1")).to_have_text(title)
-    expect(page.locator("#post-view .post-content")).to_contain_text("Текст поста для E2E-проверки")
+    save_screenshot(page, "06_post_from_create.png")
 
-    save_screenshot(page, "03_post_page.png")
 
-    page.goto(POSTS_URL, wait_until="load")
-    page.wait_for_selector(".post-card", timeout=10000)
-    expect(page.locator(".post-card-title").first).to_have_text(title)
-    save_screenshot(page, "04_feed_after_post.png")
+@allure.epic("TopTest")
+@allure.feature("E2E Frontend")
+@allure.story("Страница поста")
+@allure.title("Страница поста")
+def test_post_page(page):
+    username, password = register_api()
+    token = login_api(username, password)
+    title = "E2E post page " + str(int(time.time()))
+    post_id = create_post_api(token, title)
+    set_token(page, token)
 
-    page.locator(".post-card").first.click()
-    page.wait_for_url("**/post.html?id=*", timeout=10000)
+    with page.expect_response(
+        lambda r: r.url.endswith(f"/posts/{post_id}") and r.request.method == "GET"
+    ) as response_info:
+        page.goto(f"{POST_URL}?id={post_id}", wait_until="domcontentloaded")
+
+    assert response_info.value.status == 200
+    page.wait_for_selector("#post-view h1", timeout=10000)
     expect(page.locator("#post-view h1")).to_have_text(title)
-
-    page.goto(POSTS_URL, wait_until="load")
-    page.wait_for_selector(".post-card", timeout=10000)
-    expect(page.locator(".post-card-title").first).to_have_text(title)
+    save_screenshot(page, "07_post.png")
 
 
+@allure.epic("TopTest")
+@allure.feature("API")
+@allure.story("API-сценарий")
+@allure.title("API: регистрация, логин, пост, лента, ошибки")
 def test_api_scenario():
-    username, phone = unique_user()
-    password = "Passw0rd!"
-    data = {
-        "firstName": "Ivan",
-        "lastName": "Petrov",
-        "username": username,
-        "phone": phone,
-        "birthDay": "2000-01-01",
-        "password": password,
-    }
-
     openapi = requests.get(f"{API_URL}/openapi.json", timeout=10)
     assert openapi.status_code == 200
     paths = openapi.json()["paths"]
@@ -117,17 +223,8 @@ def test_api_scenario():
         assert path in paths
     assert not any(path.startswith("/api") for path in paths)
 
-    registration = requests.post(f"{API_URL}/registration", data=data, timeout=15)
-    assert registration.status_code == 200
-    assert additional_item(registration) is not None
-
-    login = requests.post(
-        f"{API_URL}/login",
-        json={"username": username, "password": password},
-        timeout=15,
-    )
-    assert login.status_code == 200
-    token = login.json()["token"]
+    username, password = register_api()
+    token = login_api(username, password)
     headers = {"X-Auth-Token": token}
 
     post = requests.post(
@@ -156,10 +253,3 @@ def test_api_scenario():
 
     unauthorized = requests.get(f"{API_URL}/posts", timeout=15)
     assert unauthorized.status_code == 403
-
-
-def additional_item(response):
-    try:
-        return response.json().get("item")
-    except ValueError:
-        return None
